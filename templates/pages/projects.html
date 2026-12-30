@@ -17,9 +17,14 @@
                     {% if project.technology_list %}
                     <p class="card-text">{{ project.technology_list|join:" · " }}</p>
                     {% endif %}
-                    {% if project.github_url %}
-                    <p class="card-text">
+                    {% if project.project_url or project.github_url %}
+                    <p class="card-text d-flex flex-wrap column-gap-3">
+                        {% if project.project_url %}
+                        <a href="{{ project.project_url }}" target="_blank" rel="noopener noreferrer">Visit site <span aria-hidden="true">→</span></a>
+                        {% endif %}
+                        {% if project.github_url %}
                         <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a>
+                        {% endif %}
                     </p>
                     {% endif %}
                 </div>

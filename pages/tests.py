@@ -177,6 +177,56 @@ class ProjectModelTests(TestCase):
                     "display_order": 4,
                     "is_published": True,
                 },
+                {
+                    "name": "NextBook",
+                    "description": (
+                        "NextBook is an event-driven library assistant agent. "
+                        "It watches for new arrivals, available holds, and due dates, "
+                        "and notifies you only when a book matches your interests."
+                    ),
+                    "technologies": "Python, LangChain Deep Agents, Streamlit, PostgreSQL, OpenAI API",
+                    "project_url": "https://nextbook.code-jb.dev",
+                    "github_url": "https://github.com/koreajjangboy/nextbook",
+                    "display_order": 5,
+                    "is_published": True,
+                },
+                {
+                    "name": "JB WorkPlace",
+                    "description": (
+                        "JB WorkPlace is a local web app for running Claude Code across projects. "
+                        "It assigns tasks, streams progress live, tracks usage and cost, "
+                        "and lets me review diffs before committing."
+                    ),
+                    "technologies": "Python, FastAPI, PostgreSQL, React, Claude Code",
+                    "project_url": "",
+                    "github_url": "https://github.com/koreajjangboy/JB_WorkPlace",
+                    "display_order": 6,
+                    "is_published": True,
+                },
+                {
+                    "name": "AX News",
+                    "description": (
+                        "AX News collects AI news from RSS feeds, lets an admin review it, "
+                        "and sends each subscriber a personalized KakaoTalk briefing at their chosen time."
+                    ),
+                    "technologies": "TypeScript, Next.js, PostgreSQL, Drizzle ORM, Kakao API",
+                    "project_url": "https://news.code-jb.dev",
+                    "github_url": "",
+                    "display_order": 7,
+                    "is_published": True,
+                },
+                {
+                    "name": "JangSawat",
+                    "description": (
+                        "JangSawat helps small businesses in Jeju understand their neighborhood, "
+                        "turning public tourism spending data into clear insights and next steps."
+                    ),
+                    "technologies": "TypeScript, Next.js, React, Tailwind CSS, Zustand",
+                    "project_url": "https://jangsawat.code-jb.dev",
+                    "github_url": "",
+                    "display_order": 8,
+                    "is_published": True,
+                },
             ],
         )
 
@@ -197,7 +247,7 @@ class ProjectsPageTests(TestCase):
 
     def test_published_projects_are_rendered(self):
         response = self.get_projects_page()
-        self.assertContains(response, '<article class="col-12 col-md-6">', count=4)
+        self.assertContains(response, '<article class="col-12 col-md-6">', count=8)
         self.assertContains(
             response,
             "SNS-Assistant generates SNS posts and hashtags from images and keywords using the Gemini API.",
@@ -215,6 +265,10 @@ class ProjectsPageTests(TestCase):
         self.assertLess(content.index(">code-jb.dev</h2>"), content.index(">SNS-Assistant</h2>"))
         self.assertLess(content.index(">SNS-Assistant</h2>"), content.index(">Advertisement-Video-Generator</h2>"))
         self.assertLess(content.index(">Advertisement-Video-Generator</h2>"), content.index(">elis_with_AI</h2>"))
+        self.assertLess(content.index(">elis_with_AI</h2>"), content.index(">NextBook</h2>"))
+        self.assertLess(content.index(">NextBook</h2>"), content.index(">JB WorkPlace</h2>"))
+        self.assertLess(content.index(">JB WorkPlace</h2>"), content.index(">AX News</h2>"))
+        self.assertLess(content.index(">AX News</h2>"), content.index(">JangSawat</h2>"))
 
     def test_display_order_controls_rendering_order(self):
         Project.objects.filter(name="code-jb.dev").update(display_order=3)
@@ -231,19 +285,33 @@ class ProjectsPageTests(TestCase):
         response = self.get_projects_page()
         self.assertNotContains(response, "Hidden Project")
         self.assertNotContains(response, "https://hidden.example.com")
-        self.assertContains(response, '<article class="col-12 col-md-6">', count=4)
+        self.assertContains(response, '<article class="col-12 col-md-6">', count=8)
 
     def test_project_titles_are_not_links(self):
         response = self.get_projects_page()
-        for name in ["code-jb.dev", "SNS-Assistant", "Advertisement-Video-Generator", "elis_with_AI"]:
+        for name in Project.objects.values_list("name", flat=True):
             with self.subTest(name=name):
                 self.assertContains(
                     response,
                     f'<h2 class="card-title text-title">{name}</h2>',
                     html=True,
                 )
-        self.assertNotContains(response, 'href="https://www.code-jb.dev"')
-        self.assertNotContains(response, 'href="https://sns.code-jb.dev"')
+
+    def test_project_urls_are_rendered(self):
+        response = self.get_projects_page()
+        for url in [
+            "https://www.code-jb.dev",
+            "https://sns.code-jb.dev",
+            "https://nextbook.code-jb.dev",
+            "https://news.code-jb.dev",
+            "https://jangsawat.code-jb.dev",
+        ]:
+            with self.subTest(url=url):
+                self.assertContains(
+                    response,
+                    f'<a href="{url}" target="_blank" rel="noopener noreferrer">Visit site',
+                    count=1,
+                )
 
     def test_github_urls_are_rendered(self):
         response = self.get_projects_page()
@@ -252,6 +320,8 @@ class ProjectsPageTests(TestCase):
             "https://github.com/koreajjangboy/SNS-Assistant",
             "https://github.com/koreajjangboy/Advertisement-Video-Generator",
             "https://github.com/koreajjangboy/elis_with_AI",
+            "https://github.com/koreajjangboy/nextbook",
+            "https://github.com/koreajjangboy/JB_WorkPlace",
         ]:
             with self.subTest(url=url):
                 self.assertContains(
@@ -264,7 +334,7 @@ class ProjectsPageTests(TestCase):
         Project.objects.create(
             name="Plain Project",
             description="A project without links.",
-            display_order=5,
+            display_order=9,
         )
         response = self.get_projects_page()
         self.assertContains(
@@ -272,8 +342,9 @@ class ProjectsPageTests(TestCase):
             '<h2 class="card-title text-title">Plain Project</h2>',
             html=True,
         )
-        self.assertContains(response, "View on GitHub", count=4)
-        self.assertContains(response, 'target="_blank"', count=4)
+        self.assertContains(response, "Visit site", count=5)
+        self.assertContains(response, "View on GitHub", count=6)
+        self.assertContains(response, 'target="_blank"', count=11)
 
 
 class GuestbookTests(TestCase):
