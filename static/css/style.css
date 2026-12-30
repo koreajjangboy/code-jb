@@ -104,6 +104,23 @@
     scroll-margin-top: 24px;
 }
 
+/* Skills (home About): 분야 Text-medium, 기술 Text */
+.skill-list {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 8px 16px;
+    margin: 0;
+}
+
+.skill-list dt {
+    color: #374151;
+    font-weight: 500;
+}
+
+.skill-list dd {
+    margin: 0;
+}
+
 /* Current Focus (home About): 제목 Text-medium, 설명 Text */
 .focus-list {
     display: grid;

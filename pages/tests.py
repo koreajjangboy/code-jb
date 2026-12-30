@@ -1,3 +1,4 @@
+import re
 import urllib.parse
 from unittest import mock
 
@@ -68,7 +69,7 @@ class PageViewTests(TestCase):
         self.assertContains(response, '<h1 class="text-metric mb-3">Code is how I build. Art is how I express.</h1>', html=True)
         self.assertContains(response, 'id="about"')
         self.assertContains(response, '<h2 id="about-heading" class="text-title mb-3">About Me</h2>', html=True)
-        for text in ["I am JB Kim, a developer and artist.", "Skills", "Current Focus", "<li>PostgreSQL</li>",
+        for text in ["I am JB Kim, a developer and artist.", "Skills", "Current Focus", "<dt>Backend</dt>",
                      "I want to think in my own words"]:
             with self.subTest(text=text):
                 self.assertContains(response, text)
@@ -103,9 +104,16 @@ class PageViewTests(TestCase):
                     continue
                 with self.subTest(section=name, keyword=keyword):
                     self.assertNotIn(keyword, section)
-        for item in ["Python", "Django", "PostgreSQL", "Git / GitHub", "Docker", "Data Analysis", "AI / Automation"]:
-            with self.subTest(skill=item):
-                self.assertIn(f"<li>{item}</li>", skills)
+        for group, items in [
+            ("Languages", "Python · Java · C"),
+            ("AI", "RAG · AI Agents (LangChain) · LLM APIs"),
+            ("Backend", "Django · FastAPI"),
+            ("Frontend", "TypeScript · React · Next.js · Streamlit"),
+            ("Data", "PostgreSQL · Oracle · Data Analysis"),
+            ("Tools", "Docker · AWS (EC2) · Git / GitHub"),
+        ]:
+            with self.subTest(group=group):
+                self.assertRegex(skills, rf"<dt>{re.escape(group)}</dt>\s*<dd>{re.escape(items)}</dd>")
         self.assertIn("I turn ideas into projects.", jb_card)
         self.assertNotIn("I connect technology and creativity through practical projects.", jb_card)
 
